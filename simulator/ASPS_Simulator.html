@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASPS - Visual Simulator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1e1e2e;
+            color: #cdd6f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        h1 { color: #89b4fa; margin-bottom: 30px;}
+        .board {
+            background: #181825;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+            border: 2px solid #313244;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            width: 600px;
+        }
+        .displays {
+            display: flex;
+            gap: 15px;
+            background: #11111b;
+            padding: 30px;
+            border-radius: 10px;
+            justify-content: center;
+        }
+        .digit {
+            width: 50px; height: 80px;
+            background: #000;
+            position: relative;
+            border-radius: 5px;
+            transform: skewX(-5deg);
+        }
+        .seg {
+            position: absolute;
+            background: #222;
+            transition: 0.1s;
+            border-radius: 20px;
+        }
+        .seg.on { background: #f38ba8; box-shadow: 0 0 10px #f38ba8; }
+        /* Segments layout */
+        .seg-a { top: 2px; left: 8px; width: 34px; height: 8px; }
+        .seg-b { top: 8px; right: 2px; width: 8px; height: 30px; }
+        .seg-c { bottom: 8px; right: 2px; width: 8px; height: 30px; }
+        .seg-d { bottom: 2px; left: 8px; width: 34px; height: 8px; }
+        .seg-e { bottom: 8px; left: 2px; width: 8px; height: 30px; }
+        .seg-f { top: 8px; left: 2px; width: 8px; height: 30px; }
+        .seg-g { top: 36px; left: 8px; width: 34px; height: 8px; }
+        
+        .leds { display: flex; gap: 20px; justify-content: center; margin-top: 10px; }
+        .led-container { text-align: center; font-size: 14px; font-weight: bold; color: #a6adc8;}
+        .led { width: 20px; height: 20px; border-radius: 50%; background: #333; margin: 0 auto 8px; }
+        .led.red { background: #f38ba8; box-shadow: 0 0 12px #f38ba8; }
+        .led.green { background: #a6e3a1; box-shadow: 0 0 12px #a6e3a1; }
+        .led.blue { background: #89b4fa; box-shadow: 0 0 12px #89b4fa; }
+
+        .controls { display: flex; gap: 40px; justify-content: center; margin-top: 20px; }
+        .buttons, .switches { display: flex; gap: 15px; }
+        .btn { padding: 15px 20px; background: #89b4fa; color: #111; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px;}
+        .btn:active { background: #74c7ec; transform: translateY(3px); }
+        .btn:hover { background: #b4befe; }
+        
+        .switch-container { text-align: center; font-size: 14px; font-weight: bold; color: #a6adc8; }
+        .switch { width: 25px; height: 50px; background: #313244; position: relative; border-radius: 4px; cursor: pointer; margin: 0 auto 8px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);}
+        .switch::after { content: ''; position: absolute; width: 100%; height: 25px; background: #cdd6f4; bottom: 0; left: 0; border-radius: 4px; transition: 0.2s; box-shadow: 0 -2px 5px rgba(0,0,0,0.5);}
+        .switch.on::after { bottom: 25px; background: #a6e3a1; }
+    </style>
+</head>
+<body>
+    <h1>🚗 محاكاة تفاعلية لمشروع الجراج (ASPS)</h1>
+    <div class="board">
+        <div class="displays" id="displays">
+            <!-- 4 Digits -->
+            <div class="digit" id="hex3"><div class="seg seg-a"></div><div class="seg seg-b"></div><div class="seg seg-c"></div><div class="seg seg-d"></div><div class="seg seg-e"></div><div class="seg seg-f"></div><div class="seg seg-g"></div></div>
+            <div class="digit" id="hex2"><div class="seg seg-a"></div><div class="seg seg-b"></div><div class="seg seg-c"></div><div class="seg seg-d"></div><div class="seg seg-e"></div><div class="seg seg-f"></div><div class="seg seg-g"></div></div>
+            <div class="digit" id="hex1"><div class="seg seg-a"></div><div class="seg seg-b"></div><div class="seg seg-c"></div><div class="seg seg-d"></div><div class="seg seg-e"></div><div class="seg seg-f"></div><div class="seg seg-g"></div></div>
+            <div style="width: 30px;"></div> <!-- مسافة بين التكلفة والآي دي -->
+            <div class="digit" id="hex0"><div class="seg seg-a"></div><div class="seg seg-b"></div><div class="seg seg-c"></div><div class="seg seg-d"></div><div class="seg seg-e"></div><div class="seg seg-f"></div><div class="seg seg-g"></div></div>
+        </div>
+        
+        <div class="leds">
+            <div class="led-container"><div class="led" id="led-empty"></div>Empty</div>
+            <div class="led-container"><div class="led" id="led-full"></div>Full</div>
+            <div class="led-container"><div class="led" id="led-disp"></div>Screen</div>
+            <div class="led-container"><div class="led" id="led-err-empty"></div>Err Empty</div>
+            <div class="led-container"><div class="led" id="led-err-full"></div>Err Full</div>
+            <div class="led-container"><div class="led" id="led-err-dir"></div>Err Dir</div>
+            <div style="flex-grow:1; text-align:left; font-size: 18px; color:#f38ba8; font-weight:bold; align-self: center;">Time: <span id="time-val">0</span>s</div>
+        </div>
+
+        <div class="controls">
+            <div class="switches">
+                <div class="switch-container">
+                    <div class="switch" id="sw9" onclick="toggleSwitch('sw9')"></div>Reset (SW9)
+                </div>
+                <div style="width: 30px;"></div>
+                <div class="switch-container">
+                    <div class="switch" id="sw3" onclick="toggleSwitch('sw3')"></div>Car 3 (SW2)
+                </div>
+                <div class="switch-container">
+                    <div class="switch" id="sw2" onclick="toggleSwitch('sw2')"></div>Car 2 (SW1)
+                </div>
+                <div class="switch-container">
+                    <div class="switch" id="sw1" onclick="toggleSwitch('sw1')"></div>Car 1 (SW0)
+                </div>
+            </div>
+            
+            <div class="buttons">
+                <button class="btn" onmousedown="pressBtn('exit')">خروج<br>(KEY1)</button>
+                <button class="btn" onmousedown="pressBtn('entry')">دخول<br>(KEY0)</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // System State
+        let globalTimer = 0;
+        let carCount = 0;
+        let carEntryTimes = [0, 0, 0, 0];
+        let state = 'EMPTY'; // EMPTY, COUNT, FULL
+        
+        let displayTimer = 0;
+        let isDisplayOn = false;
+        let showCost = false;
+        
+        let alarms = [0, 0, 0];
+        let currentCost = 0;
+
+        // Inputs
+        let sw1 = 0, sw2 = 0, sw3 = 0, reset = 0;
+        let cars_inside = [0, 0, 0, 0]; // Index 1, 2, 3 tracks if car is inside
+
+        function toggleSwitch(id) {
+            let el = document.getElementById(id);
+            el.classList.toggle('on');
+            let val = el.classList.contains('on') ? 1 : 0;
+            if(id === 'sw1') sw1 = val;
+            if(id === 'sw2') sw2 = val;
+            if(id === 'sw3') sw3 = val;
+            if(id === 'sw9') {
+                reset = val;
+                if(reset) doReset();
+            }
+            updateUI();
+        }
+
+        function getCarId() { 
+            if(sw1) return 1;
+            if(sw2) return 2;
+            if(sw3) return 3;
+            return 0;
+        }
+
+        function doReset() {
+            globalTimer = 0;
+            carCount = 0;
+            carEntryTimes = [0,0,0,0];
+            cars_inside = [0,0,0,0];
+            state = 'EMPTY';
+            isDisplayOn = false;
+            showCost = false;
+            alarms = [0,0,0];
+            currentCost = 0;
+            updateUI();
+        }
+
+        function pressBtn(type) {
+            if(reset) return;
+            alarms = [0,0,0]; // clear alarms on new action
+            let cId = getCarId();
+            let valid = (cId >= 1 && cId <= 3);
+
+            if(type === 'entry') {
+                showCost = false;
+                isDisplayOn = true;
+                displayTimer = 5;
+
+                if (valid && cars_inside[cId] === 1) {
+                    alarms[2] = 1; // Wrong direction (already inside)
+                } else if (valid && carCount < 3) {
+                    cars_inside[cId] = 1;
+                    carCount++;
+                    carEntryTimes[cId] = globalTimer;
+                } else if (carCount === 3) {
+                    alarms[1] = 1; // Full
+                }
+            } 
+            else if(type === 'exit') {
+                showCost = true;
+                isDisplayOn = true;
+                displayTimer = 5;
+
+                if (valid && cars_inside[cId] === 0) {
+                    alarms[2] = 1; // Wrong direction (already outside)
+                } else if (valid && carCount > 0) {
+                    cars_inside[cId] = 0;
+                    carCount--;
+                    let et = carEntryTimes[cId];
+                    currentCost = (globalTimer >= et) ? (globalTimer - et) : 0;
+                } else if (carCount === 0) {
+                    alarms[0] = 1; // Empty
+                }
+            }
+            updateUI();
+        }
+
+        // 1-second global timer tick
+        setInterval(() => {
+            if(!reset) {
+                globalTimer++;
+                if(isDisplayOn && displayTimer > 0) {
+                    displayTimer--;
+                    if(displayTimer === 0) {
+                        isDisplayOn = false;
+                        showCost = false;
+                    }
+                }
+                updateUI();
+            }
+        }, 1000);
+
+        function updateUI() {
+            document.getElementById('time-val').innerText = globalTimer;
+            
+            // LEDs
+            document.getElementById('led-empty').className = 'led ' + (carCount === 0 ? 'green' : '');
+            document.getElementById('led-full').className = 'led ' + (carCount === 3 ? 'red' : '');
+            document.getElementById('led-disp').className = 'led ' + (isDisplayOn ? 'blue' : '');
+            document.getElementById('led-err-empty').className = 'led ' + (alarms[0] ? 'red' : '');
+            document.getElementById('led-err-full').className = 'led ' + (alarms[1] ? 'red' : '');
+            document.getElementById('led-err-dir').className = 'led ' + (alarms[2] ? 'red' : '');
+
+            // 7-Segments
+            if(!isDisplayOn) {
+                setDigit('hex3', -1); setDigit('hex2', -1); setDigit('hex1', -1); setDigit('hex0', -1);
+            } else {
+                setDigit('hex0', getCarId());
+                if(showCost) {
+                    setDigit('hex1', currentCost % 10);
+                    setDigit('hex2', Math.floor((currentCost % 100) / 10));
+                    setDigit('hex3', Math.floor(currentCost / 100));
+                } else {
+                    setDigit('hex1', -1); setDigit('hex2', -1); setDigit('hex3', -1);
+                }
+            }
+        }
+
+        const segMap = [
+            ['a','b','c','d','e','f'], // 0
+            ['b','c'], // 1
+            ['a','b','d','e','g'], // 2
+            ['a','b','c','d','g'], // 3
+            ['b','c','f','g'], // 4
+            ['a','c','d','f','g'], // 5
+            ['a','c','d','e','f','g'], // 6
+            ['a','b','c'], // 7
+            ['a','b','c','d','e','f','g'], // 8
+            ['a','b','c','d','f','g'] // 9
+        ];
+
+        function setDigit(id, val) {
+            let el = document.getElementById(id);
+            let segs = el.getElementsByClassName('seg');
+            for(let s of segs) s.classList.remove('on');
+            if(val >= 0 && val <= 9) {
+                for(let letter of segMap[val]) {
+                    el.querySelector('.seg-' + letter).classList.add('on');
+                }
+            }
+        }
+        updateUI();
+    </script>
+</body>
+</html>

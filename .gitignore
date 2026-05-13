@@ -1,0 +1,30 @@
+# ModelSim / QuestaSim
+work/
+transcript
+*.wlf
+*.mpf
+*.mti
+*.bak
+asps/
+
+
+# Quartus II / Intel Quartus Prime
+db/
+incremental_db/
+output_files/
+greybox_tmp/
+hc_output/
+*.rpt
+*.summary
+*.jdi
+*.done
+*.pin
+*.qws
+*.sld
+*.smsg
+*.qsf.bak
+*.qpf.bak
+
+# OS generated files
+.DS_Store
+Thumbs.db

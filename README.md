@@ -58,7 +58,7 @@ Simply open `simulator/ASPS_Simulator.html` in any web browser to interact with 
 ---
 
 ## ✍️ Author
-**Mohamed** - *Computer Architecture Student*
+**Mohamed** - *Software Engineer Student*
 
 ---
 *Created as part of the Term 4 Computer Architecture Project.*
